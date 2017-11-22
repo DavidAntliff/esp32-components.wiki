@@ -85,6 +85,18 @@ To achieve 1, a component's structure definition is provided in the public heade
 
 To achieve 2, a constructor function (e.g. `foo_malloc()`) is provided that will allocate the structure and set all memory to zero. A pointer to the allocated structure is returned. No initialisation is performed by this function.
 
+## Dependencies
+
+There are at least two kinds of compositional dependencies on sub-componentns. Let's call them:
+
+1. Private: a component is composed of one or more *private* sub-components that are hidden from the main component's user. I.e. the main component's API does not directly reveal the existence of the sub-component, nor does it provide direct access. Such a sub-component must be allocated automatically by the main component. If the user wishes to avoid dynamic allocation, then this sub-component structure must be allocated inline.
+
+2. Public: a component is composed of one or more *public* sub-components that are made available to the main component's user. I.e. the main component's API may provide direct access to the sub-component, or at the least provide a way for the client code to inject the sub-component at instantiation. This type of dependency works with both static allocation (client code provides statically allocated sub-components at instantiation time) or dynamic allocation (component allocator automatically allocates sub-components at the same time the component is allocated).
+
+## Dependency Injection
+
+The use of an initialisation function (or an alternate initialisation function) provides the opportunity for a user to inject a different public dependency. For example, a sub-component can be instantiated by the client code, initialised, configured, then passed to the initialisation (or configuration) of a parent component. Care must be taken when the parent component is freed - in most cases the injected subcomponent will be freed at the same time, unless the API requires a client-supplied dependency in which case the client must handle the deallocation of the sub-component, if necessary.
+
 ## Initialisation
 
 This is provided as a second step, in order to ensure consistency between static and dynamic allocated component structures. Regardless of how the component has been allocated, it should be initialised before further use.
@@ -102,10 +114,6 @@ Configuration functions require the structure to be initialised first. These fun
 If structure fields are modified or removed, or new fields are added, the initialisation function can be modified to suit. No change to the API is required, and existing code will continue to compile. Note that if static allocation is chosen by the user, then a recompilation of client code will be required. Dynamic allocation does not require a recompilation of the client code provided the structure is treated as a black box (no direct access to fields).
 
 The user of configuration functions enables future modification without breaking the existing API.
-
-## Dependency Injection
-
-The use of an initialisation function (or an alternate initialisation function) provides the opportunity for a user to inject a different dependency. For example, a sub-component can be instantiated by the client code, initialised, configured, then passed to the initialisation (or configuration) of a parent component. Care must be taken when the parent component is freed - in most cases the injected subcomponent will be freed at the same time, unless the API requires a client-supplied dependency in which case the client must handle the deallocation of the sub-component, if necessary.
 
 ## Deinitialisation
 
