@@ -105,11 +105,11 @@ The user of configuration functions enables future modification without breaking
 
 ## Dependency Injection
 
-The use of an initialisation function (or an alternate initialisation function) provides the opportunity for a user to inject a different dependency. This concept needs more development.
+The use of an initialisation function (or an alternate initialisation function) provides the opportunity for a user to inject a different dependency. For example, a sub-component can be instantiated by the client code, initialised, configured, then passed to the initialisation (or configuration) of a parent component. Care must be taken when the parent component is freed - in most cases the injected subcomponent will be freed at the same time, unless the API requires a client-supplied dependency in which case the client must handle the deallocation of the sub-component, if necessary.
 
 ## Deinitialisation
 
-TODO...
+It may be useful to allow for deinitialisation (or reinitialisation) to return a component structure to a particular state, or release resources. Such functions can be provided as necessary.
 
 ## Destruction
 
