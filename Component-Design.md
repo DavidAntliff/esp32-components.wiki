@@ -95,14 +95,26 @@ The initialisation function (ideally) should not have any user-selectable parame
 
 ## Configuration
 
+Configuration functions require the structure to be initialised first. These functions are provided, typically one for each "aspect" of configuration, in order to decouple configuration from initialisation. This is to ensure that new configuration functions can be added in future, and existing functions can be deprecated if necessary.
+
 ## Backwards Compatibility
 
 If structure fields are modified or removed, or new fields are added, the initialisation function can be modified to suit. No change to the API is required, and existing code will continue to compile. Note that if static allocation is chosen by the user, then a recompilation of client code will be required. Dynamic allocation does not require a recompilation of the client code provided the structure is treated as a black box (no direct access to fields).
 
-The user of post-init
+The user of configuration functions enables future modification without breaking the existing API.
 
-### Dependency Injection
+## Dependency Injection
+
+The use of an initialisation function (or an alternate initialisation function) provides the opportunity for a user to inject a different dependency. This concept needs more development.
+
+## Deinitialisation
+
+TODO...
 
 ## Destruction
+
+The use of an explicit destruction function simplifies the effort required to deallocate a dynamically allocated component's structure, and any sub-component structures that have been automatically allocated by the component's instantiation.
+
+The `_free()` function takes a pointer to a pointer so that it can set the structure pointer to NULL following a successful deallocation.
 
 
