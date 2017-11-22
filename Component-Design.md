@@ -87,11 +87,17 @@ To achieve 2, a constructor function (e.g. `foo_malloc()`) is provided that will
 
 ## Dependencies
 
-There are at least two kinds of compositional dependencies on sub-componentns. Let's call them:
+A component's dependencies may be self-managed or externally managed (injected):
 
-1. Private: a component is composed of one or more *private* sub-components that are hidden from the main component's user. I.e. the main component's API does not directly reveal the existence of the sub-component, nor does it provide direct access. Such a sub-component must be allocated automatically by the main component. If the user wishes to avoid dynamic allocation, then this sub-component structure must be allocated inline.
+1. Self-managed dependencies are allocated by the component itself, when it is allocated. To support pure static allocation, this implies that self-managed dependencies cannot be dynamically allocated. Therefore they must be inline structures, fully instantiated as a field in the main component structure.
 
-2. Public: a component is composed of one or more *public* sub-components that are made available to the main component's user. I.e. the main component's API may provide direct access to the sub-component, or at the least provide a way for the client code to inject the sub-component at instantiation. This type of dependency works with both static allocation (client code provides statically allocated sub-components at instantiation time) or dynamic allocation (component allocator automatically allocates sub-components at the same time the component is allocated).
+2. Externally managed dependencies are allocated by client code, and supplied to the component at instantiation time. This could be via an initialisation function, or by a configuration function.
+
+There are at least two kinds of scopes on sub-components. Let's call them:
+
+1. Private: a component is composed of one or more *private* sub-components that are hidden from the main component's user. I.e. the main component's API does not directly reveal the existence of the sub-component, nor does it provide direct access. A private sub-component may be self-managed (allocated inline) or externally managed and injected.
+
+2. Public: a component is composed of one or more *public* sub-components that are made available to the main component's user. I.e. the main component's API may provide direct access to the sub-component, typically full retrieval. This type of dependency works with both self-managed sub-components and externally-managed sub-components.
 
 ## Dependency Injection
 
